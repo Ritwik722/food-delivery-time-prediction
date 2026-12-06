@@ -39,3 +39,8 @@ def train_and_save():
     with open(MODEL_PATH, "wb") as f:
         pickle.dump(bundle, f, protocol=pickle.HIGHEST_PROTOCOL)
     return bundle
+
+if __name__ == "__main__":
+    trained = train_and_save()
+    print(f"Trained {trained['model_name']} on {trained['metrics']['rows_used']} rows.")
+    print(f"Saved model to {MODEL_PATH}")
