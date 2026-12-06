@@ -7,7 +7,7 @@ A Flask web application that predicts food delivery time in minutes using route 
 ## Features
 
 - Interactive prediction interface built with Flask, HTML, CSS, and JavaScript
-- Ridge regression model for delivery-time estimation
+- Regression model for delivery-time estimation
 - Automatic model training if the bundled model is missing or cannot be loaded
 - JSON prediction and health APIs
 - Input validation for numeric ranges and categorical options
@@ -31,7 +31,7 @@ A Flask web application that predicts food delivery time in minutes using route 
 ├── data/
 │   └── Food_Delivery_Times.csv            # Training dataset
 ├── models/
-│   ├── delivery_time_model.pkl            # Trained Ridge regression pipeline
+│   ├── delivery_time_model.pkl            # Trained regression pipeline
 │   └── feature_columns.pkl                # Feature metadata
 ├── notebooks/
 │   └── food_delivery_time_prediction.ipynb.ipynb
