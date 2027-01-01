@@ -1,120 +1,58 @@
-# Food Delivery Time Prediction
+# Food Delivery Time Prediction — Flask Deployment
 
-A Flask web application that predicts food delivery time in minutes using route distance, preparation time, weather, traffic, time of day, and vehicle type.
+Predict `Delivery_Time_min` using the six requested features.
 
-![Model comparison](images/model_comparison.png)
+## X and y
 
-## Features
+```python
+X = df[['Distance_km',
+        'Preparation_Time_min',
+        'Weather',
+        'Traffic_Level',
+        'Time_of_Day',
+        'Vehicle_Type']]
 
-- Interactive prediction interface built with Flask, HTML, CSS, and JavaScript
-- Regression model for delivery-time estimation
-- Automatic model training if the bundled model is missing or cannot be loaded
-- JSON prediction and health APIs
-- Input validation for numeric ranges and categorical options
-- Responsive interface for desktop and mobile screens
-
-## Tech Stack
-
-- Python 3.11+
-- Flask
-- pandas
-- scikit-learn
-- NumPy
-
-## Project Structure
-
-```text
-.
-├── app.py                                  # Flask application and prediction API
-├── train_model.py                         # Model-training helper
-├── requirements.txt                       # Python dependencies
-├── data/
-│   └── Food_Delivery_Times.csv            # Training dataset
-├── models/
-│   ├── delivery_time_model.pkl            # Trained regression pipeline
-│   └── feature_columns.pkl                # Feature metadata
-├── notebooks/
-│   └── food_delivery_time_prediction.ipynb.ipynb
-├── templates/
-│   └── index.html                         # Web interface
-├── static/
-│   ├── css/style.css
-│   └── js/app.js
-└── images/
-    ├── model_comparison.png
-    ├── correlation_heatmap.png
-    └── actual_vs_predicted.png
+y = df['Delivery_Time_min']
 ```
 
-## Setup
+## Start the application (no manual training command)
 
-From the project root, create and activate a virtual environment:
+1. Extract this ZIP.
+2. Open a terminal in the extracted project directory.
+3. Install dependencies:
 
-```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-```
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-## Run the Application
+4. Start Flask:
 
-```powershell
-python app.py
-```
+   ```bash
+   python app.py
+   ```
 
-Open <http://127.0.0.1:5000> in a browser.
+5. Visit `http://127.0.0.1:5000`.
 
-The server loads `models/delivery_time_model.pkl` at startup. If the model is missing or invalid, `app.py` rebuilds it from `data/Food_Delivery_Times.csv`.
+The trained model is already included at `models/delivery_time_model.pkl`. You do **not** need to run `python train_model.py`. If the bundled model is missing or cannot be loaded, `app.py` automatically rebuilds it from the included CSV.
 
-## Retrain the Model
+## Model and evaluation
 
-To retrain manually:
+- Model: Huber Regression (selected by 5-fold training cross-validation MAE)
+- Rows used: 1000 (800 train / 200 holdout)
+- Cross-validation MAE: 6.86 minutes
+- Holdout MAE: 6.21 minutes
+- Holdout RMSE: 9.16 minutes
+- Holdout R2: 0.8127
+- Within 10 minutes: 84.0%
 
-```powershell
-python train_model.py
-```
-
-This replaces the bundled model with a Ridge regression pipeline trained on the 1,000-row source dataset.
+The saved model is the fitted training pipeline, evaluated on the reserved holdout. The single notebook in notebooks/ contains EDA and model comparison. Huber slightly improves cross-validation MAE over Ridge; this is not a guarantee of real-world performance. Preparation time must be a prediction-time estimate available to the user, not an actual duration measured afterward. Retrain with python train_model.py; the model and evaluation metrics are saved together.
 
 ## API
 
-### Health check
+- `GET /api/health` — model status and evaluation metrics.
+- `POST /api/predict` — JSON prediction.
 
-```text
-GET /api/health
-```
-
-Example response:
-
-```json
-{
-  "status": "ok",
-  "model_loaded": true,
-  "model_name": "Ridge Regression",
-  "features": [
-    "Distance_km",
-    "Preparation_Time_min",
-    "Weather",
-    "Traffic_Level",
-    "Time_of_Day",
-    "Vehicle_Type"
-  ],
-  "target": "Delivery_Time_min",
-  "metrics": {
-    "rows_used": 1000
-  }
-}
-```
-
-### Predict delivery time
-
-```text
-POST /api/predict
-Content-Type: application/json
-```
-
-Example body:
+Example:
 
 ```json
 {
@@ -127,32 +65,14 @@ Example body:
 }
 ```
 
-Example response:
+## Notes
 
-```json
-{
-  "success": true,
-  "prediction": 45.38,
-  "unit": "minutes",
-  "input": {
-    "Distance_km": 7.5,
-    "Preparation_Time_min": 15,
-    "Weather": "Clear",
-    "Traffic_Level": "Medium",
-    "Time_of_Day": "Evening",
-    "Vehicle_Type": "Scooter"
-  }
-}
-```
+- Missing categorical values in the source data are imputed with the most frequent training value.
+- Categorical values are one-hot encoded; unseen categories are safely ignored by the model, though the web form restricts inputs to observed categories.
+- This is an educational prediction project, not a guaranteed delivery ETA.
 
-## Model Evaluation
+## Supported prediction inputs and tests
 
-The model comparison recorded by the analysis is:
-
-| Metric | Value |
-|---|---:|
-| MAE | 6.25 minutes |
-| RMSE | 9.09 minutes |
-| R2 | 0.816 |
-
-Additional evaluation charts are available in the `images/` directory.
+- Distance: 0.59 to 19.99 km; preparation time: 5 to 29 minutes (observed dataset ranges).
+- Boolean, non-finite, missing, unsupported categorical, and out-of-range inputs are rejected with HTTP 400.
+- Run the automated API tests from the project root: python -m unittest discover -s tests -v

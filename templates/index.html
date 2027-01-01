@@ -17,15 +17,15 @@
 <div class="card-head"><div><small>01 / DELIVERY DETAILS</small><h2>Configure your delivery</h2></div><span class="tag">ML powered</span></div>
 <form id="predict-form">
 <div class="grid">
-<label class="field"><span>Distance</span><div class="number-wrap"><input id="Distance_km" type="number" min="0.1" max="200" step="0.01" value="7.5" required><small>KM</small></div></label>
-<label class="field"><span>Preparation time</span><div class="number-wrap"><input id="Preparation_Time_min" type="number" min="0" max="300" step="1" value="15" required><small>MIN</small></div></label>
+<label class="field"><span>Distance</span><div class="number-wrap"><input id="Distance_km" type="number" min="{{ limits.Distance_km[0] }}" max="{{ limits.Distance_km[1] }}" step="0.01" value="7.5" required><small>KM</small></div></label>
+<label class="field"><span>Preparation time</span><div class="number-wrap"><input id="Preparation_Time_min" type="number" min="{{ limits.Preparation_Time_min[0] }}" max="{{ limits.Preparation_Time_min[1] }}" step="1" value="15" required><small>MIN</small></div></label>
 <label class="field"><span>Weather</span><select id="Weather">{% for item in categories.Weather %}<option value="{{ item }}">{{ item }}</option>{% endfor %}</select></label>
 <label class="field"><span>Traffic level</span><select id="Traffic_Level">{% for item in categories.Traffic_Level %}<option value="{{ item }}" {% if item == 'Medium' %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></label>
 <label class="field"><span>Time of day</span><select id="Time_of_Day">{% for item in categories.Time_of_Day %}<option value="{{ item }}" {% if item == 'Evening' %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></label>
 <label class="field"><span>Vehicle type</span><select id="Vehicle_Type">{% for item in categories.Vehicle_Type %}<option value="{{ item }}" {% if item == 'Scooter' %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></label>
 </div>
 <button class="submit" id="submit-btn" type="submit"><span>Predict delivery time</span><b>→</b></button>
-<p class="note">Estimate is based on patterns in the supplied dataset and is not a guaranteed delivery promise.</p>
+<p class="note">Supported inputs: {{ limits.Distance_km[0] }}–{{ limits.Distance_km[1] }} km and {{ limits.Preparation_Time_min[0] }}–{{ limits.Preparation_Time_min[1] }} min preparation. Estimate is not a guaranteed delivery promise.</p>
 </form>
 </div>
 <aside class="result-card" aria-live="polite">

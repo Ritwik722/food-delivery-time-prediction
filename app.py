@@ -13,6 +13,11 @@ CATEGORIES = {
     "Time_of_Day": ["Afternoon", "Evening", "Morning", "Night"],
     "Vehicle_Type": ["Bike", "Car", "Scooter"]
 }
+# Supported input ranges from the observed dataset.
+INPUT_LIMITS = {
+    "Distance_km": (0.59, 19.99),
+    "Preparation_Time_min": (5, 29),
+}
 app = Flask(__name__)
 
 def load_bundle():
@@ -34,16 +39,19 @@ def validate_payload(payload):
     missing = [key for key in FEATURES if key not in payload or payload[key] in (None, "")]
     if missing:
         raise ValueError("Please provide all fields: " + ", ".join(missing))
-    try:
-        distance = float(payload["Distance_km"])
-        preparation = float(payload["Preparation_Time_min"])
-    except (TypeError, ValueError):
-        raise ValueError("Distance and preparation time must be numeric.")
-    if not math.isfinite(distance) or not 0.1 <= distance <= 200:
-        raise ValueError("Distance must be between 0.1 and 200 km.")
-    if not math.isfinite(preparation) or not 0 <= preparation <= 300:
-        raise ValueError("Preparation time must be between 0 and 300 minutes.")
-    cleaned = {"Distance_km": distance, "Preparation_Time_min": preparation}
+    cleaned = {}
+    labels = {"Distance_km": "Distance (km)", "Preparation_Time_min": "Preparation time (minutes)"}
+    for key, (lower, upper) in INPUT_LIMITS.items():
+        raw = payload[key]
+        if isinstance(raw, bool) or not isinstance(raw, (int, float, str)):
+            raise ValueError(f"{labels[key]} must be numeric.")
+        try:
+            value = float(raw)
+        except (TypeError, ValueError, OverflowError):
+            raise ValueError(f"{labels[key]} must be numeric.") from None
+        if not math.isfinite(value) or not lower <= value <= upper:
+            raise ValueError(f"{labels[key]} must be between {lower} and {upper} (supported data range).")
+        cleaned[key] = value
     for key in ["Weather", "Traffic_Level", "Time_of_Day", "Vehicle_Type"]:
         value = str(payload[key]).strip()
         if value not in CATEGORIES[key]:
@@ -53,7 +61,7 @@ def validate_payload(payload):
 
 @app.get("/")
 def index():
-    return render_template("index.html", model_name=BUNDLE.get("model_name", "Regression Model"), categories=CATEGORIES)
+    return render_template("index.html", model_name=BUNDLE.get("model_name", "Regression Model"), categories=CATEGORIES, limits=INPUT_LIMITS)
 
 @app.get("/api/health")
 def health():
