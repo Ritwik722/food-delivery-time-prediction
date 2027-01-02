@@ -1,5 +1,9 @@
 # Food Delivery Time Prediction — Flask Deployment
 
+[Try the live predictor](https://food-delivery-time-predictor-ritwik.onrender.com/)
+
+The first request after inactivity may take about a minute while the free Render service starts.
+
 Predict `Delivery_Time_min` using the six requested features.
 
 ## X and y
